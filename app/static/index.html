@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>分帳小幫手 · 儀表板</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>💸 分帳儀表板</h1>
+    <label id="demo-switch" class="demo" hidden>
+      示範身分
+      <select id="demo-user" aria-label="切換示範身分"></select>
+    </label>
+  </header>
+
+  <main id="app" aria-busy="true">
+    <p id="status" class="status" role="status">載入中…</p>
+
+    <section id="content" hidden>
+      <div class="tiles">
+        <div class="tile">
+          <div class="tile-label">總花費</div>
+          <div class="tile-value" id="total"></div>
+          <div class="tile-sub" id="count"></div>
+        </div>
+        <div class="tile">
+          <div class="tile-label" id="me-label"></div>
+          <div class="tile-value" id="me-net"></div>
+          <div class="tile-sub" id="me-sub"></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>💸 怎麼轉帳最少</h2>
+        <ul id="transfers" class="transfers"></ul>
+      </section>
+
+      <section class="card">
+        <h2>📊 每人收支</h2>
+        <p class="hint">藍色 = 別人欠他，紅色 = 他欠別人</p>
+        <div id="net-chart" class="chart"></div>
+      </section>
+
+      <section class="card">
+        <h2>🗂 花在哪裡</h2>
+        <div id="cat-chart" class="chart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>📋 帳目</h2>
+          <button id="add-btn" class="btn primary" type="button">＋ 記一筆</button>
+        </div>
+        <ul id="entries" class="entries"></ul>
+      </section>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" method="dialog">
+      <h2 id="add-title">記一筆</h2>
+      <label>項目 <input name="note" maxlength="60" placeholder="例如：燒肉" required></label>
+      <div class="row">
+        <label class="grow">金額 <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+        <label>幣別 <select name="currency" id="currency"></select></label>
+      </div>
+      <label>誰付的 <select name="payer" id="payer"></select></label>
+      <fieldset>
+        <legend>誰要分（點 ± 調整份數）</legend>
+        <div id="participants" class="participants"></div>
+      </fieldset>
+      <p id="form-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="cancel">取消</button>
+        <button type="submit" class="btn primary" id="submit">記帳</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

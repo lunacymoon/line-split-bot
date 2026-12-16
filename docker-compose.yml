@@ -1,0 +1,17 @@
+# 本機一鍵試玩：docker compose up，然後打開 http://localhost:8000
+# 預設是示範模式（不需要 LINE 帳號）；要接真的 LINE，把 .env 填好並把 DEMO_MODE 改成 false。
+services:
+  bot:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+    volumes:
+      - ledger-data:/srv/data
+
+volumes:
+  ledger-data:

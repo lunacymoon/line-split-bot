@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "line-split-bot"
+version = "3.0.0"
+description = "LINE 群組分帳機器人：多幣別記帳、份數分攤、最少轉帳結算、LIFF 圖表儀表板、收據辨識"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "lunacymoon" }]
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "line-bot-sdk>=3.11,<4",
+    "pydantic-settings>=2.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+receipt = ["anthropic>=1.0; python_version >= \"3.10\""]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008", "UP006", "UP007", "UP035", "UP045"]

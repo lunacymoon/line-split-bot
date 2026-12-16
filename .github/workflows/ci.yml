@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+
+  receipt-extra:
+    # 收據辨識的選用依賴需要 Python 3.10+，確認能安裝與初始化
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[receipt,dev]'
+      - run: ANTHROPIC_API_KEY=dummy python -c "from app.receipt import ClaudeReceiptReader; ClaudeReceiptReader()"
+      - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t line-split-bot .
+      - run: |
+          docker run -d --name bot -p 8000:8000 -e DEMO_MODE=true line-split-bot
+          for i in $(seq 1 20); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs -H "X-Demo-User: demo-xiaoming" localhost:8000/api/ledgers/demo | grep -q '"me":"小明"'
